@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My things</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef2f1;--surface:#fff;--ink:#12201f;--mute:#5b6e6c;--line:#cbd7d5;--accent:#0b6e6e;--on:#fff;--warn:#b42318;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1717;--surface:#172322;--ink:#e6efee;--mute:#92a7a4;--line:#2a3a39;--accent:#5fd3c6;--on:#08201d;--warn:#ff8a7a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:760px;margin:0 auto;padding:36px 18px 80px}
+h1{font-size:clamp(2.2rem,8vw,3.4rem);line-height:1;margin:0 0 8px;font-weight:800;letter-spacing:-.03em}
+h2{font-size:1.15rem;margin:26px 0 10px;font-weight:800}
+h2 span{color:var(--mute);font-weight:400;margin-left:6px}
+.sub{margin:0 0 22px;color:var(--mute)}
+.form{background:var(--surface);border:2px solid var(--ink);border-radius:14px;padding:14px;display:grid;gap:10px}
+label{font-size:.9rem;font-weight:600;display:grid;gap:4px}
+input{font:inherit;color:inherit;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;outline:0}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:6px 12px}
+button:hover{border-color:var(--ink)}
+button.go{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600;padding:9px 18px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#note{color:var(--mute);font-size:.9rem;min-height:1.4em;margin:10px 2px}
+#note.err{color:var(--warn)}
+.bar{display:flex;gap:12px;align-items:center;margin:18px 0 10px}
+.bar input{flex:1;background:var(--surface)}
+.bar span{color:var(--mute);font-size:.9rem;white-space:nowrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.chips button{border-radius:99px;font-size:.9rem}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:10px}
+.card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 120px 14px 14px}
+.ttl{font-weight:600;font-size:1.08rem;line-height:1.25;overflow-wrap:anywhere}
+.where{margin-top:4px;color:var(--accent);font-weight:600;overflow-wrap:anywhere}
+.notes{color:var(--mute);margin-top:2px;overflow-wrap:anywhere}
+.acts{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+.acts button{font-size:.85rem;padding:4px 10px}
+.edit{display:grid;gap:8px;padding:14px}
+.edit .row{display:flex;gap:10px;justify-content:flex-end}
+.card.editing{padding:0}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:28px;text-align:center;color:var(--mute)}
+#login{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;padding:20px;z-index:5}
+#login div{background:var(--surface);border:2px solid var(--ink);border-radius:14px;padding:20px;width:min(360px,100%);display:grid;gap:12px}
+@media (max-width:520px){.card{padding-right:14px;padding-bottom:52px}.acts{top:auto;bottom:10px}}
+[hidden]{display:none!important}
+.card:not(.editing){display:flex;gap:12px}
+.cardbody{min-width:0;flex:1}
+.thumb{width:72px;height:72px;border-radius:10px;object-fit:cover;flex:none;background:var(--bg);border:1px solid var(--line);cursor:zoom-in}
+.photorow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.photorow .thumb{cursor:default}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;place-items:center;z-index:6;padding:12px;cursor:zoom-out}
+#lb img{max-width:100%;max-height:100%;border-radius:8px}
+</style>
+</head>
+<body>
+<div id="login"><div>
+  <strong id="lt">Sign in</strong>
+  <input id="un" aria-label="Username" placeholder="Username" autocomplete="username" autocapitalize="none" autocorrect="off">
+  <input id="pw" type="password" aria-label="Password" placeholder="Password" autocomplete="current-password">
+  <input id="code" aria-label="Invite code" placeholder="Invite code" autocomplete="off" hidden>
+  <button class="go" id="pwgo">Sign in</button>
+  <button type="button" id="swap">New here? Create an account</button>
+  <span id="pwerr" style="color:var(--mute)"></span>
+</div></div>
+<main>
+  <button id="out" style="float:right">Sign out</button>
+  <h1>My things</h1>
+  <p class="sub">Write down what you own and exactly where you put it, so you can find it later.</p>
+  <div class="form">
+    <label>What is it?<input id="name" placeholder="e.g. passport, spare phone charger" autocomplete="off" maxlength="120"></label>
+    <label>Where is it kept? (required)<input id="where" list="places" placeholder="e.g. Bedroom, top shelf of the wardrobe, blue box" autocomplete="off" maxlength="160"></label>
+    <label>Notes (optional)<input id="notes" placeholder="e.g. expires 2031, belongs to Dad" autocomplete="off" maxlength="300"></label>
+    <div class="photorow">
+      <button type="button" id="cam">Take photo</button><button type="button" id="pick">Choose photo</button>
+      <img id="prev" class="thumb" alt="Photo preview" hidden><button type="button" id="rm" hidden>Remove photo</button>
+    </div>
+    <input id="f1" type="file" accept="image/*" capture="environment" hidden><input id="f2" type="file" accept="image/*" hidden>
+    <button class="go" id="add">Add item</button>
+  </div>
+  <div id="lb" hidden><img id="lbimg" alt="Photo"></div>
+  <datalist id="places"></datalist><datalist id="cats"></datalist>
+  <div id="note" role="status"></div>
+  <div class="bar"><input id="q" type="search" placeholder="Search by item or place" aria-label="Search"><span id="count"></span></div>
+  <div class="chips" id="modes"></div>
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const RULES=[
+['Electronics',/\b(charger|cable|usb|pen ?drive|phone|laptop|tablet|ipad|headphone|earphone|earbud|airpod|battery|batteries|remote|camera|keyboard|mouse|speaker|adapter|power ?bank|router|monitor|extension)/i],
+['Documents',/\b(passport|certificate|licen[sc]e|id card|credit card|debit card|bank|receipt|contract|invoice|insurance|visa|document|deed|warranty|bill|tax)/i],
+['Keys & valuables',/\b(key|wallet|watch|ring|jewel|necklace|bracelet|earring|cash|coin|gold)/i],
+['Clothes',/\b(shirt|t-shirt|jacket|shoe|sock|jean|trouser|pant|hat|cap|belt|scarf|coat|sweater|hoodie|dress|suit|glove|sandal|slipper|uniform|jersey)/i],
+['Tools',/\b(screwdriver|hammer|wrench|spanner|drill|tape|scissor|plier|glue|saw|toolbox|nail|screw|bolt|ladder|torch|flashlight)/i],
+['Kitchen',/\b(cup|mug|plate|bowl|knife|pan|pot|bottle|spoon|fork|kettle|blender|cooker|flask|lunch ?box|container)/i],
+['Health',/\b(medicine|pill|tablet|bandage|thermometer|vitamin|mask|first aid|ointment|syrup|inhaler|supplement)/i],
+['Toiletries',/\b(soap|shampoo|toothbrush|toothpaste|razor|perfume|towel|comb|brush|lotion|cream|deodorant)/i],
+['Stationery & books',/\b(pen|pencil|notebook|marker|stapler|paper|eraser|ruler|book|diary|folder|file|highlighter|envelope)/i],
+['Bags & travel',/\b(bag|suitcase|backpack|luggage|pouch|umbrella|pillow|blanket)/i],
+['Hobbies & games',/\b(game|guitar|piano|ball|toy|puzzle|playing cards|chess|racket|bat|bicycle|bike|paint|canvas|instrument)/i]
+];
+const DEF=RULES.map(r=>r[0]).concat('Other');
+const guess=n=>{for(const [c,re] of RULES)if(re.test(n))return c;return 'Other'};
+const tidy=s=>{s=s.trim().replace(/\s+/g,' ');return s.charAt(0).toUpperCase()+s.slice(1)};
+const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let items=[],token=store.get('ls-token'),q='',filter='All',mode='cat',editing=null,saveT,ready=false;
+
+async function api(p,opt){
+  const r=await fetch(p,{...opt,headers:{'content-type':'application/json','x-token':token}});
+  if(r.status===401){showLogin();throw new Error('auth')}
+  if(!r.ok)throw new Error(r.status);return r.json();
+}
+let authMode='in',needCode=false;
+fetch('/api/config').then(r=>r.json()).then(c=>{needCode=!!c.code}).catch(()=>{});
+function showLogin(){$('#login').style.display='grid';$('#un').focus()}
+function setAuth(m){authMode=m;const up=m==='up';
+  $('#lt').textContent=up?'Create your account':'Sign in';$('#pwgo').textContent=up?'Create account':'Sign in';
+  $('#swap').textContent=up?'I already have an account':'New here? Create an account';
+  $('#pw').placeholder=up?'Password (8+ characters)':'Password';$('#pw').autocomplete=up?'new-password':'current-password';
+  $('#code').hidden=!(up&&needCode);$('#pwerr').textContent=''}
+$('#swap').addEventListener('click',()=>setAuth(authMode==='in'?'up':'in'));
+async function submitAuth(){
+  const err=$('#pwerr');err.textContent='';
+  try{
+    const r=await fetch('/api/'+(authMode==='up'?'signup':'login'),{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({username:$('#un').value,password:$('#pw').value,code:$('#code').value})});
+    const j=await r.json();
+    if(!r.ok){err.textContent=j.error||'Something went wrong.';return}
+    token=j.token;store.set('ls-token',token);$('#pw').value='';$('#login').style.display='none';await load();
+  }catch(e){if(e.message!=='auth')err.textContent='Couldn’t reach the server. Try again.'}
+}
+$('#pwgo').addEventListener('click',submitAuth);
+for(const id of ['#un','#pw','#code'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')submitAuth()});
+$('#out')?.addEventListener('click',async()=>{
+  try{await fetch('/api/logout',{method:'POST',headers:{'x-token':token}})}catch(e){}
+  token='';store.set('ls-token','');items=[];ready=false;if(typeof photoCache!=='undefined')photoCache.clear();render();setAuth('in');showLogin();
+});
+async function load(){items=(await api('/api/things')).items||[];ready=true;render()}
+function note(t,err){const n=$('#note');n.textContent=t||'';n.className=err?'err':''}
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>api('/api/things',{method:'PUT',body:JSON.stringify({items})}).catch(e=>{if(e.message!=='auth')note('Couldn’t save. Check your connection and try again.',1)}),300)}
+const rid=()=>(Math.random().toString(36)+'00000000').slice(2,10);
+const key=i=>mode==='cat'?(i.cat||'Other'):(i.where||'No place set');
+
+const photoCache=new Map();let pending=null;
+function compress(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const s=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.7))};
+  im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('img'))};im.src=u})}
+async function takeFile(inp,cb){const f=inp.files[0];inp.value='';if(!f)return;try{cb(await compress(f))}catch(e){note('Couldn’t read that photo. Try another one.',1)}}
+function loadPhoto(id,img){if(photoCache.has(id)){img.src=photoCache.get(id);return}
+  api('/api/photo/'+id).then(r=>{if(r&&r.data){photoCache.set(id,r.data);img.src=r.data}}).catch(()=>{})}
+function openLb(src){if(!src)return;$('#lbimg').src=src;$('#lb').hidden=false}
+$('#lb').addEventListener('click',()=>{$('#lb').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lb').hidden=true});
+function showPrev(){const i=$('#prev');i.hidden=!pending;if(pending)i.src=pending;$('#rm').hidden=!pending}
+$('#cam').addEventListener('click',()=>$('#f1').click());
+$('#pick').addEventListener('click',()=>$('#f2').click());
+for(const id of ['#f1','#f2'])$(id).addEventListener('change',e=>takeFile(e.target,d=>{pending=d;showPrev()}));
+$('#rm').addEventListener('click',()=>{pending=null;showPrev()});
+
+async function add(){
+  if(!ready){note('Still loading. Try again in a moment.',1);return}
+  const name=tidy($('#name').value),where=tidy($('#where').value),notes=$('#notes').value.trim();
+  if(!name){note('Type what the item is.',1);$('#name').focus();return}
+  if(!where){note('Type where you keep it, so you can find it later.',1);$('#where').focus();return}
+  const id=rid();let photo=false;
+  if(pending){
+    try{await api('/api/photo/'+id,{method:'PUT',body:JSON.stringify({data:pending})});photoCache.set(id,pending);photo=true}
+    catch(e){note('Couldn’t save the photo, so the item was not added. Try again.',1);return}
+  }
+  const it={id,name,where,notes,cat:guess(name),auto:true,photo};
+  items=[it,...items];filter='All';
+  $('#name').value='';$('#notes').value='';pending=null;showPrev();$('#name').focus();
+  note('Added “'+name+'” to '+it.cat+'. The place stays filled in for your next item.');
+  render();save();
+}
+function el(tag,props,...kids){const e=document.createElement(tag);
+  for(const k in props||{}){if(k==='class')e.className=props[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),props[k]);else e.setAttribute(k,props[k])}
+  for(const c of kids)e.append(c);return e}
+function card(it){
+  if(editing===it.id){
+    const n=el('input',{'aria-label':'Name',maxlength:'120'}),w=el('input',{'aria-label':'Where it is kept',list:'places',maxlength:'160'}),
+      nt=el('input',{'aria-label':'Notes',maxlength:'300',placeholder:'Notes'}),c=el('input',{'aria-label':'Category',list:'cats',maxlength:'30'});
+    n.value=it.name;w.value=it.where;nt.value=it.notes||'';c.value=it.cat||'Other';
+    let newPhoto=null,rem=false;
+    const pv=el('img',{class:'thumb',alt:'Photo of '+it.name});pv.hidden=!it.photo;if(it.photo)loadPhoto(it.id,pv);
+    const f1=el('input',{type:'file',accept:'image/*',capture:'environment',hidden:''}),f2=el('input',{type:'file',accept:'image/*',hidden:''});
+    const got=inp=>takeFile(inp,d=>{newPhoto=d;rem=false;pv.src=d;pv.hidden=false});
+    f1.addEventListener('change',()=>got(f1));f2.addEventListener('change',()=>got(f2));
+    const prow=el('div',{class:'photorow'},
+      el('button',{type:'button',onclick:()=>f1.click()},'Take photo'),el('button',{type:'button',onclick:()=>f2.click()},'Choose photo'),
+      el('button',{type:'button',onclick:()=>{newPhoto=null;rem=true;pv.hidden=true}},'Remove photo'),pv,f1,f2);
+    const commit=async()=>{
+      const wv=tidy(w.value);if(!wv){w.focus();note('Where it is kept can’t be empty.',1);return}
+      try{
+        if(newPhoto){await api('/api/photo/'+it.id,{method:'PUT',body:JSON.stringify({data:newPhoto})});photoCache.set(it.id,newPhoto);it.photo=true}
+        else if(rem&&it.photo){await api('/api/photo/'+it.id,{method:'DELETE'});photoCache.delete(it.id);it.photo=false}
+      }catch(e){note('Couldn’t save the photo. Try again.',1);return}
+      it.name=tidy(n.value)||it.name;it.where=wv;it.notes=nt.value.trim();it.cat=tidy(c.value)||'Other';editing=null;note('');render();save();
+    };
+    const cancel=()=>{editing=null;render()};
+    for(const f of [n,w,nt,c])f.addEventListener('keydown',ev=>{if(ev.key==='Escape')cancel();if(ev.key==='Enter')commit()});
+    setTimeout(()=>n.focus(),0);
+    return el('article',{class:'card editing'},el('div',{class:'edit'},n,w,nt,c,prow,el('div',{class:'row'},el('button',{onclick:cancel},'Cancel'),el('button',{class:'go',onclick:commit},'Save'))));
+  }
+  const del=el('button',{'aria-label':'Delete '+it.name},'Delete');let armed=false,tm;
+  del.addEventListener('click',()=>{if(!armed){armed=true;del.textContent='Sure?';tm=setTimeout(()=>{armed=false;del.textContent='Delete'},3000);return}
+    clearTimeout(tm);items=items.filter(x=>x.id!==it.id);
+    if(it.photo){photoCache.delete(it.id);api('/api/photo/'+it.id,{method:'DELETE'}).catch(()=>{})}
+    render();save()});
+  const kids=[];
+  if(it.photo){const im=el('img',{class:'thumb',alt:'Photo of '+it.name,title:'Tap to enlarge'});im.addEventListener('click',()=>openLb(im.src));loadPhoto(it.id,im);kids.push(im)}
+  kids.push(el('div',{class:'cardbody'},el('div',{class:'ttl'},it.name),el('div',{class:'where'},'Kept in: '+it.where),it.notes?el('div',{class:'notes'},it.notes):''));
+  kids.push(el('div',{class:'acts'},el('button',{'aria-label':'Edit '+it.name,onclick:()=>{editing=it.id;render()}},'Edit'),del));
+  return el('article',{class:'card'},...kids);
+}
+const order=(a,b)=>a==='Other'||a==='No place set'?1:b==='Other'||b==='No place set'?-1:a.localeCompare(b);
+function render(){
+  const keys=[...new Set(items.map(key))].sort(order);
+  if(filter!=='All'&&!keys.includes(filter))filter='All';
+  const pl=$('#places');pl.textContent='';[...new Set(items.map(i=>i.where).filter(Boolean))].forEach(p=>pl.append(el('option',{value:p})));
+  const cl=$('#cats');cl.textContent='';[...new Set([...DEF,...items.map(i=>i.cat||'Other')])].forEach(c=>cl.append(el('option',{value:c})));
+  const modes=$('#modes');modes.textContent='';
+  if(items.length){[['cat','Sort by category'],['place','Sort by place']].forEach(([m,l])=>modes.append(el('button',{class:m===mode?'on':'',onclick:()=>{mode=m;filter='All';render()}},l)))}
+  const chips=$('#chips');chips.textContent='';
+  if(keys.length>1)['All',...keys].forEach(c=>chips.append(el('button',{class:c===filter?'on':'',onclick:()=>{filter=c;render()}},c)));
+  const s=q.trim().toLowerCase();
+  const shown=items.filter(i=>(filter==='All'||key(i)===filter)&&(!s||(i.name+' '+i.where+' '+(i.notes||'')+' '+(i.cat||'')).toLowerCase().includes(s)));
+  $('#count').textContent=items.length?items.length+' item'+(items.length>1?'s':''):'';
+  const list=$('#list');list.textContent='';
+  if(!shown.length){list.append(el('div',{class:'empty'},items.length?'Nothing matches.':'Nothing added yet. Type an item and where you keep it above.'));return}
+  const groups={};shown.forEach(i=>(groups[key(i)]=groups[key(i)]||[]).push(i));
+  Object.keys(groups).sort(order).forEach(g=>{list.append(el('h2',{},g,el('span',{},String(groups[g].length))));
+    const box=el('div',{class:'list'});groups[g].forEach(i=>box.append(card(i)));list.append(box)});
+}
+$('#add').addEventListener('click',add);
+for(const id of ['#name','#where','#notes'])$(id).addEventListener('keydown',e=>{if(e.key==='Enter')add()});
+$('#q').addEventListener('input',e=>{q=e.target.value;render()});
+render();load().catch(()=>{});
+</script>
+</body>
+</html>
